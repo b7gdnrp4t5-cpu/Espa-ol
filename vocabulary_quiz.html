@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тест по лексике по экономике</title>
+<meta name="claude:search" content="Тренажёр испанской лексики по экономике: города России (Москва, Санкт-Петербург, Казань и другие), демография, внешняя торговля, цены, рынок труда, туризм. Три режима: тест с четырьмя вариантами, ввод ответа с клавиатуры и карточки для заучивания, в обе стороны, испанский и русский. С озвучкой испанских слов. Похож на Quizlet.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f7f6f2;--card:#fff;--tx:#1d1d1b;--mut:#6b6a64;--ac:#2f6fd6;--acbg:#e6efff;--ok:#1f8a4c;--okbg:#e2f5ea;--bad:#c4372c;--badbg:#fbe7e4;--bd:#dcdad2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--card:#232321;--tx:#efeee9;--mut:#a3a29a;--ac:#7aa7f2;--acbg:#26344d;--ok:#5ccf8b;--okbg:#1d3427;--bad:#f0877d;--badbg:#3d2420;--bd:#3a3a36}}
+:root[data-theme="dark"]{--bg:#171716;--card:#232321;--tx:#efeee9;--mut:#a3a29a;--ac:#7aa7f2;--acbg:#26344d;--ok:#5ccf8b;--okbg:#1d3427;--bad:#f0877d;--badbg:#3d2420;--bd:#3a3a36}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.lbl{font-size:13px;color:var(--mut);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip,.btn,.opt{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;cursor:pointer}
+.chip{padding:8px 11px;font-size:14px}
+.chip.on,.seg.on{background:var(--acbg);border-color:var(--ac);color:var(--ac);font-weight:600}
+.btn.main{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600;width:100%;padding:14px}
+.row{display:flex;gap:8px}.row .seg{flex:1}
+.q{font-size:22px;font-weight:600;margin:6px 0 16px;min-height:56px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;width:100%;padding:13px}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.bar{height:6px;background:var(--bd);border-radius:3px;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--ac);border-radius:3px}
+.top{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;margin-bottom:8px}
+.big{font-size:40px;font-weight:700;margin:6px 0}
+.err{padding:8px 0;border-top:1px solid var(--bd);font-size:15px}.err b{color:var(--bad)}
+#inp{width:100%;font:inherit;font-size:18px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:13px}
+#inp:focus{outline:2px solid var(--ac);border-color:transparent}
+.flip{text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;cursor:pointer;user-select:none}
+.flip.back{background:var(--acbg);border-color:var(--ac)}
+.flip .q{margin:12px 0;min-height:0}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Лексика по экономике</h1>
+
+<section id="setup">
+ <div class="card"><p class="lbl">Города</p><div class="chips" id="cities"></div>
+  <div class="row" style="margin-top:10px"><button class="btn seg" id="all">Все</button><button class="btn seg" id="none">Сбросить</button></div></div>
+ <div class="card"><p class="lbl">Режим</p>
+  <div class="row"><button class="btn seg on" data-m="quiz">Тест</button><button class="btn seg" data-m="type">Ввод</button><button class="btn seg" data-m="cards">Карточки</button></div></div>
+ <div class="card"><p class="lbl">Направление</p>
+  <div class="row"><button class="btn seg on" data-d="0">ES → RU</button><button class="btn seg" data-d="1">RU → ES</button></div></div>
+ <div class="card"><p class="lbl">Количество вопросов</p>
+  <div class="row"><button class="btn seg on" data-n="20">20</button><button class="btn seg" data-n="40">40</button><button class="btn seg" data-n="0">Все</button></div></div>
+ <div class="card"><p class="lbl">Озвучка</p><button class="chip on" id="snd">Автоозвучка: вкл</button></div>
+ <button class="btn main" id="start">Начать</button>
+ <p class="lbl" id="cnt" style="text-align:center;margin-top:10px"></p>
+</section>
+
+<section id="quiz" class="hide">
+ <div class="top"><span id="pos"></span><span id="sc"></span></div>
+ <div class="bar"><i id="pb" style="width:0"></i></div>
+ <div class="card"><button class="chip hide" id="spk" style="margin-bottom:8px">🔊 Послушать</button><div class="q" id="q"></div><div class="opts" id="opts"></div>
+  <div id="typ" class="hide"><input id="inp" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Введите перевод"><button class="btn main" id="chk" style="margin-top:8px">Проверить</button><div id="fb" style="margin-top:10px;font-size:15px"></div></div></div>
+ <button class="btn main hide" id="next">Дальше</button>
+</section>
+
+<section id="fc" class="hide">
+ <div class="top"><span id="fpos"></span><span id="fknown"></span></div>
+ <div class="bar"><i id="fpb" style="width:0"></i></div>
+ <div class="card flip" id="fcard"><p class="lbl" id="fside"></p><button class="chip hide" id="fspk" style="align-self:center">🔊</button><div class="q" id="ftxt"></div><p class="lbl" style="margin:0">Нажмите, чтобы перевернуть</p></div>
+ <div class="row"><button class="btn seg" id="funk">Ещё учу</button><button class="btn seg" id="fknow">Знаю</button></div>
+ <button class="btn" id="fexit" style="width:100%;margin-top:8px">Выйти</button>
+</section>
+
+<section id="end" class="hide">
+ <div class="card" style="text-align:center"><p class="lbl">Результат</p><div class="big" id="res"></div><p id="msg" class="lbl"></p></div>
+ <div class="card hide" id="errc"><p class="lbl">Ошибки</p><div id="errs"></div></div>
+ <button class="btn main" id="again">Пройти ещё раз</button>
+</section>
+</main>
+<script>
+const D={
+"Москва":["PIB|ВВП","sector financiero|финансовый сектор","sede central|головной офис","atracción de inversiones|привлечение инвестиций","mercado inmobiliario de oficinas|рынок офисной недвижимости","poder adquisitivo|покупательная способность","centro logístico|логистический центр","servicios de alta tecnología|высокотехнологичные услуги","infraestructura de transporte|транспортная инфраструктура","presupuesto municipal|городской бюджет","diversificación económica|диверсификация экономики","mano de obra cualificada|квалифицированная рабочая сила"],
+"Санкт-Петербург":["puerto marítimo|морской порт","comercio exterior|внешняя торговля","construcción naval|судостроение","industria automotriz|автомобильная промышленность","corredor de transporte|транспортный коридор","volumen de carga|грузооборот","aduana|таможня","exportación e importación|экспорт и импорт","turismo de negocios|деловой туризм","zona económica especial|особая экономическая зона","clúster industrial|промышленный кластер","cadena de suministro global|глобальная цепочка поставок"],
+"Екатеринбург":["industria pesada|тяжёлая промышленность","metalurgia|металлургия","nodo ferroviario|железнодорожный узел","recursos minerales|минеральные ресурсы","planta siderúrgica|металлургический завод","procesamiento de metales|металлообработка","maquinaria pesada|тяжёлое машиностроение","posición estratégica|стратегическое положение","intercambio comercial interregional|межрегиональный торговый обмен","sector manufacturero|обрабатывающий сектор","fundición|плавка / литейное производство","corporación industrial|промышленная корпорация"],
+"Казань":["parque tecnológico|технопарк","desarrollo de software|разработка программного обеспечения","transformación digital|цифровая трансформация","empresa emergente|стартап","capital de riesgo|венчурный капитал","incubadora de empresas|бизнес-инкубатор","soberanía tecnológica|технологический суверенитет","comercio electrónico|электронная коммерция","innovación científica|научные инновации","retención de talento|удержание талантов","servicios en la nube|облачные сервисы","infraestructura digital|цифровая инфраструктура"],
+"Новосибирск":["centro de investigación|исследовательский центр","fuga de cerebros|утечка мозгов","biotecnología|биотехнология","comercialización de la ciencia|коммерциализация науки","instituto científico|научный институт","subvenciones estatales|государственные субсидии","desarrollo sostenible|устойчивое развитие","capital humano|человеческий капитал","industria aeroespacial|аэрокосмическая промышленность","potencial de innovación|инновационный потенциал","producción de alta tecnología|наукоёмкое производство"],
+"Нижний Новгород":["fabricación de vehículos|производство транспортных средств","herencia comercial|торговое наследие","clúster de TI|ИТ-кластер","cadena de montaje|сборочная линия / конвейер","diseño digital|цифровое проектирование","externalización de servicios|аутсорсинг услуг","competitividad industrial|промышленная конкурентоспособность","componentes automotrices|автокомпоненты","modernización de plantas|модернизация заводов","transporte fluvial|речной транспорт","ingeniería de software|программная инженерия","PyME|малый и средний бизнес"],
+"Владивосток":["puerto libre|свободный порт","arancel aduanero|таможенная пошлина","incentivos fiscales|налоговые льготы","región de Asia-Pacífico|Азиатско-Тихоокеанский регион","reorientación de flujos comerciales|переориентация торговых потоков","inversión extranjera directa|прямые иностранные инвестиции","transporte multimodal|мультимодальные перевозки","zonas francas|беспошлинные зоны","comercio transfronterizo|трансграничная торговля","infraestructura portuaria|портовая инфраструктура","socio comercial|торговый партнёр","logística de contenedores|контейнерная логистика"],
+"Ростов-на-Дону":["complejo agroindustrial|агропромышленный комплекс","seguridad alimentaria|продовольственная безопасность","maquinaria agrícola|сельскохозяйственная техника","exportación de cereales|экспорт зерновых","tierras fértiles|плодородные земли","procesamiento de alimentos|пищевая промышленность","sector ganadero|животноводческий сектор","rendimiento de los cultivos|урожайность","mercado agrícola global|глобальный сельскохозяйственный рынок","almacenamiento de grano|элеватор / хранилище зерна","subsidios agrícolas|сельскохозяйственные субсидии"],
+"Сургут":["extracción de hidrocarburos|добыча углеводородов","yacimiento de petróleo/gas|месторождение нефти/газа","ingresos presupuestarios|бюджетные доходы","oleoducto / gasoducto|нефтепровод / газопровод","refinación de petróleo|нефтепереработка","dependencia de las materias primas|сырьевая зависимость","impuesto minero|налог на добычу полезных ископаемых","compañías estatales de energía|государственные энергетические компании","impacto ambiental|экологическое воздействие","condiciones climáticas extremas|экстремальные климатические условия","volatilidad de los precios|волатильность цен","sector extractivo|добывающий сектор"],
+"Моногорода":["ciudad monoindustrial|моногород","empresa dominante|градообразующее предприятие","desempleo estructural|структурная безработица","riesgo social|социальный риск","reconversión industrial|реструктуризация / конверсия промышленности","crisis económica local|локальный экономический кризис","dependencia económica|экономическая зависимость","apoyo financiero estatal|государственная финансовая поддержка","migración laboral|трудовая миграция","diversificación del mercado de trabajo|диверсификация рынка труда","producción en masa|массовое производство","vulnerabilidad económica|экономическая уязвимость"],
+"Демография и география":["la densidad de población|плотность населения","el inhabitante / el habitante|житель","población activa|экономически активное население","población ocupada|занятое (работающее) население","población parada / desempleada|безработное население","población inactiva|экономически неактивное население","la tasa de desempleo / tasa de paro|уровень безработицы","la inmigración femenina / masculina|женская / мужская иммиграция","el varón|мужчина","proceder de|происходить из, прибывать из","el/la emigrante|эмигрант(ка)","el/la inmigrante|иммигрант(ка)"],
+"Экономика и показатели":["el Producto Interior Bruto (PIB)|валовой внутренний продукт (ВВП)","el PIB per cápita|ВВП на душу населения","la deuda pública|государственный долг","la deuda per cápita|долг на душу населения","el nivel de vida|уровень жизни","la calidad de vida|качество жизни","el Índice de Desarrollo Humano (IDH)|индекс человеческого развития (ИЧР)","el Índice de Percepción de la Corrupción|индекс восприятия коррупции","el sector público|государственный сектор","hacer negocios|вести бизнес"],
+"Внешняя торговля":["la exportación (las exportaciones)|экспорт","la importación (las importaciones)|импорт","las ventas al exterior|продажи за рубеж (экспорт)","las compras al exterior|закупки за рубежом (импорт)","descender / caer / disminuir|снижаться / падать / уменьшаться","aumentar / incrementar(se) / subir|увеличиваться / расти","el destino de las exportaciones|пункт назначения экспорта","la balanza comercial|торговый баланс","el déficit comercial|дефицит торгового баланса","el saldo de la balanza comercial|сальдо торгового баланса","la tasa de cobertura|коэффициент покрытия (импорта экспортом)","empeorar la situación|ухудшать ситуацию"],
+"Цены и финансы":["el Índice de Precios al Consumo (IPC)|индекс потребительских цен (ИПЦ)","la tasa de variación anual / mensual|годовой / ежемесячный темп изменения","la inflación acumulada|накопленная инфляция","la tasa interanual|годовой показатель (к аналогичному периоду прошлого года)","el tipo de interés|процентная ставка","el Banco Central Europeo (BCE)|Европейский центральный банк (ЕЦБ)","orientar la política monetaria|направлять / регулировать денежно-кредитную политику","prestar dinero|давать деньги в долг / кредитовать"],
+"Рынок труда и зарплаты":["la Encuesta de Población Activa (EPA)|обследование рабочей силы","el mercado de trabajo / de empleo|рынок труда","estar en disposición de trabajar|быть готовым / иметь возможность работать","recibir una retribución|получать вознаграждение (зарплату)","ausentarse del trabajo|отсутствовать на работе","buscar empleo activamente|активно искать работу","el salario medio|средняя заработная плата","ganar poder adquisitivo|увеличивать покупательную способность","la jornada legal de trabajo|законная продолжительность рабочего дня","la cuantía retributiva|размер оплаты труда / сумма выплат"],
+"Туризм":["turismo internacional|международный туризм","desplazarse a (un país)|совершать поездку / направляться (в страну)","proceder del extranjero|прибывать из-за границы","el/la turista procedente del extranjero|турист, прибывающий из-за границы","el lugar/país de procedencia|страна/место происхождения (откуда прибывают туристы)","desplazarse a lo largo del mes|перемещаться / совершать поездки в течение месяца"],
+"География и территория":["el archipiélago|архипелаг","la superficie|площадь / поверхность","el límite|граница / предел","la frontera|(государственная) граница","la cordillera|горный хребет","la meseta|плато / плоскогорье","la llanura|равнина","el valle|долина","la sabana|саванна","el río navegable|судоходная река","la altitud|высота над уровнем моря","las tierras bajas|низменности"],
+"Демография и соцпоказатели":["la densidad de población|плотность населения","la renta per cápita|доход на душу населения","la esperanza de vida|продолжительность жизни","la tasa de natalidad|уровень рождаемости","la tasa de mortalidad|уровень смертности","la tasa de alfabetización|уровень грамотности","el Índice de Desarrollo Humano (IDH)|индекс человеческого развития (ИЧР)","el habitante|житель","el área metropolitana|городская агломерация"],
+"Политика и управление":["la República Bolivariana|Боливарианская Республика","el Estado Plurinacional|Многонациональное государство","el Estado laico|светское государство","la sede del Gobierno|резиденция правительства","el departamento|департамент","el municipio|муниципалитет","la provincia|провинция","el territorio federal|федеральная территория","la Constitución|конституция","el Poder Judicial|судебная власть"],
+"Экономика и инвестиции":["el Producto Interior Bruto (PIB)|валовой внутренний продукт (ВВП)","la inversión extranjera|иностранные инвестиции","el inversor|инвестор","la unidad monetaria|денежная единица","la devaluación|девальвация","la refinería de petróleo|нефтеперерабатывающий завод","el acuerdo de cooperación|соглашение о сотрудничестве","el proyecto|проект","la zona de desarrollo|зона развития","el capital|капитал"],
+"Общество, культура, символы":["la bandera tricolor|трёхцветный флаг","las lenguas originarias|коренные языки","la franja horizontal|горизонтальная полоса","el símbolo oficial|официальный символ","la independencia|независимость","la religión católica|католическая религия","el sincretismo|синкретизм"],
+"География и пейзаж":["la superficie|площадь / поверхность","estar bañado por|омываться (о морях/океанах)","limitar con|граничить с","la frontera marítima|морская граница","el habitante|житель","la variedad de paisaje|разнообразие ландшафта","la planicie|равнина","el bosque|лес","la cordillera|горный хребет / горная цепь","separar|разделять","la cuna|колыбель","desembocar en|впадать в (о реке)","el lago más profundo|самое глубокое озеро","el fondo|дно","el clima moderado|умеренный климат"],
+"Ресурсы и энергетика":["el petróleo|нефть","el carbón|уголь","el mineral de hierro|железная руда","el gas natural|природный газ","el cobre|медь","el níquel|никель","el oro y los diamantes|золото и алмазы","extraer / producir|добывать / производить","los recursos energéticos|энергетические ресурсы","el exportador|экспортер","las fuentes de energía renovables|возобновляемые источники энергии","la energía del hidrógeno|водородная энергетика","la energía nuclear|ядерная энергетика","el sector energético|энергетический сектор"],
+"Политика и госсимволы":["la república presidencial|президентская республика","el poder legislativo|законодательная власть","la Asamblea Federal|Федеральное Собрание","el Consejo Federal|Совет Федерации","la Duma Estatal|Государственная Дума","el poder ejecutivo|исполнительная власть","el primer ministro|премьер-министр","el poder judicial|судебная власть","el Tribunal Constitucional / Supremo|Конституционный / Верховный Суд","las ramas del poder|ветви власти","la bandera tricolor|трёхцветный флаг","el escudo nacional|государственный герб","el águila bicéfala|двуглавый орёл"],
+"Экономика, технологии, логистика":["la producción industrial|промышленное производство","hacerse bancarrota|обанкротиться","el sector prometedor|перспективный сектор","la ciberseguridad|кибербезопасность","los servicios en la nube|облачные сервисы","la Ruta del Mar del Norte|Северный морской путь","la entrega «última milla»|доставка «последней мили»","los genéricos|дженерики (аналоги иностранных лекарств)","el complejo agroindustrial|агропромышленный комплекс (АПК)","la exportación de cereales|экспорт зерновых","la inteligencia artificial|искусственный интеллект","la cadena de suministro|цепочка поставок","las economías emergentes|развивающиеся экономики"]};
+const $=id=>document.getElementById(id);
+let sel=new Set(Object.keys(D)),dir=0,num=20,Q=[],i=0,score=0,errs=[],locked=false;
+const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function pool(){let p=[],seen=new Set();sel.forEach(c=>D[c].forEach(s=>{const [e,r]=s.split("|"),k=e.toLowerCase().replace(/^(el|la|los|las) /,"");if(seen.has(k))return;seen.add(k);p.push({e,r})}));return p}
+function drawChips(){const box=$("cities");box.innerHTML="";Object.keys(D).forEach(c=>{const b=document.createElement("button");b.className="chip"+(sel.has(c)?" on":"");b.textContent=c;b.onclick=()=>{sel.has(c)?sel.delete(c):sel.add(c);drawChips()};box.appendChild(b)});$("cnt").textContent="Слов в выборке: "+pool().length;$("start").disabled=!sel.size}
+$("all").onclick=()=>{sel=new Set(Object.keys(D));drawChips()};
+$("none").onclick=()=>{sel.clear();drawChips()};
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{dir=+b.dataset.d;document.querySelectorAll("[data-d]").forEach(x=>x.classList.toggle("on",x===b))});
+document.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{num=+b.dataset.n;document.querySelectorAll("[data-n]").forEach(x=>x.classList.toggle("on",x===b))});
+function show(id){["setup","quiz","fc","end"].forEach(s=>$(s).classList.toggle("hide",s!==id));window.scrollTo(0,0)}
+let mode='quiz',deck=[],known=0,total=0,flipped=false;
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+$('start').onclick=()=>{const p=pool();if(p.length<4)return;if(mode==='cards')return startCards();Q=sh(p);if(num&&num<Q.length)Q=Q.slice(0,num);i=0;score=0;errs=[];show('quiz');ask()};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\([^)]*\)/g,' ').replace(/[«»'.,;:!?]/g,'').replace(/\s+/g,' ').trim().replace(/^(el|la|los|las) /,'');
+function checkType(){if(locked)return;const w=Q[i],ans=w[dir?'e':'r'],v=norm($('inp').value);if(!v)return;locked=true;revealSpk();$('inp').readOnly=true;
+ const ok=[ans,...ans.split(' / ')].map(norm).includes(v);
+ if(ok){score++;$('fb').innerHTML=`<b style='color:var(--ok)'>Верно!</b> ${ans}`}
+ else{errs.push(w);$('fb').innerHTML=`<b style='color:var(--bad)'>Неверно.</b> Правильно: <b>${ans}</b> <button class='chip' id='ovr'>Засчитать</button>`;$('ovr').onclick=()=>{score++;errs.pop();$('fb').innerHTML=`<b style='color:var(--ok)'>Засчитано</b> ${ans}`;$('sc').textContent='Верно: '+score}}
+ $('sc').textContent='Верно: '+score;$('chk').classList.add('hide');$('next').textContent=i===Q.length-1?'Результат':'Дальше';$('next').classList.remove('hide')}
+$('chk').onclick=checkType;
+$('inp').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();locked?$('next').click():checkType()}});
+function startCards(){deck=sh(pool());if(num&&num<deck.length)deck=deck.slice(0,num);total=deck.length;known=0;flipped=false;show('fc');draw()}
+function draw(){if(!deck.length){show('end');$('res').textContent=total+' / '+total;$('msg').textContent='Все карточки пройдены!';$('errc').classList.add('hide');return}
+ const w=deck[0],f=dir?'r':'e',b=dir?'e':'r',k=flipped?b:f;$('fside').textContent=k==='e'?'Испанский':'Русский';$('ftxt').textContent=w[k];$('fcard').classList.toggle('back',flipped);$('fspk').classList.toggle('hide',k!=='e');if(k==='e')autoSpeak(w.e);$('fpos').textContent='Осталось: '+deck.length;$('fknown').textContent='Знаю: '+known+' / '+total;$('fpb').style.width=(known/total*100)+'%'}
+$('fcard').onclick=()=>{flipped=!flipped;draw()};
+$('fknow').onclick=()=>{known++;deck.shift();flipped=false;draw()};
+$('funk').onclick=()=>{deck.push(deck.shift());flipped=false;draw()};
+$('fexit').onclick=()=>{show('setup');drawChips()};
+let snd=true;
+function speak(t){try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t.replace(/\([^)]*\)/g,'').replace(/\s*\/\s*/g,', '));u.lang='es-ES';u.rate=.9;const v=s.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith('es'));if(v)u.voice=v;s.speak(u)}catch(e){}}
+function autoSpeak(t){if(snd)speak(t)}
+function revealSpk(){$('spk').classList.remove('hide');autoSpeak(Q[i].e)}
+$('spk').onclick=()=>speak(Q[i].e);
+$('fspk').onclick=e=>{e.stopPropagation();speak(deck[0].e)};
+$('snd').onclick=()=>{snd=!snd;$('snd').classList.toggle('on',snd);$('snd').textContent='Автоозвучка: '+(snd?'вкл':'выкл')};
+function ask(){locked=false;const w=Q[i],a=dir?"e":"r";$("q").textContent=w[dir?"r":"e"];
+ const p=pool().filter(x=>x[a]!==w[a]);const o=sh([w[a],...sh(p).slice(0,3).map(x=>x[a])]);
+ $("opts").innerHTML="";o.forEach(t=>{const bt=document.createElement("button");bt.className="opt";bt.textContent=t;bt.onclick=()=>pick(bt,t,w);$("opts").appendChild(bt)});
+ $("pos").textContent=(i+1)+" / "+Q.length;$("sc").textContent="Верно: "+score;$("pb").style.width=(i/Q.length*100)+"%";$("next").classList.add("hide");$("spk").classList.toggle("hide",dir===1);if(dir===0)autoSpeak(w.e);$("opts").classList.toggle("hide",mode==="type");$("typ").classList.toggle("hide",mode!=="type");if(mode==="type"){$("inp").value="";$("inp").readOnly=false;$("chk").classList.remove("hide");$("fb").innerHTML="";$("inp").focus()}}
+function pick(bt,t,w){if(locked)return;locked=true;revealSpk();const a=dir?"e":"r";
+ if(t===w[a]){score++;bt.classList.add("ok")}else{bt.classList.add("bad");errs.push(w);[...$("opts").children].forEach(x=>{if(x.textContent===w[a])x.classList.add("ok")})}
+ $("sc").textContent="Верно: "+score;$("next").textContent=i===Q.length-1?"Результат":"Дальше";$("next").classList.remove("hide")}
+$("next").onclick=()=>{i++;i<Q.length?ask():finish()};
+function finish(){show("end");const pc=Math.round(score/Q.length*100);$("res").textContent=score+" / "+Q.length+" ("+pc+"%)";
+ $("msg").textContent=pc>=90?"Отлично!":pc>=70?"Хорошо, повторите ошибки":"Стоит ещё потренироваться";
+ $("errc").classList.toggle("hide",!errs.length);$("errs").innerHTML="";
+ errs.forEach(w=>{const d=document.createElement("div");d.className="err";d.innerHTML="<b>"+w.e+"</b> — "+w.r;$("errs").appendChild(d)})}
+$("again").onclick=()=>{show("setup");drawChips()};
+drawChips();
+</script>
+</body>
+</html>
